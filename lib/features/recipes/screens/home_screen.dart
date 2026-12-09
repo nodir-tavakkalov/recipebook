@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/theme/app_theme.dart';
+import '../../settings/screens/settings_screen.dart';
+
 import '../../categories/models/recipe_category.dart';
-import '../../categories/screens/category_recipes_screen.dart';
 import '../../favorites/widgets/favorite_button.dart';
 import '../models/recipe.dart';
 import '../widgets/recipe_card.dart';
@@ -32,6 +34,13 @@ class _HomeScreenState extends State<HomeScreen> {
   String _normalize(String text) =>
       text.trim().toLowerCase().replaceAll('ё', 'е');
 
+  bool _matchesQuery(Recipe recipe) =>
+      _query.isEmpty ||
+      _normalize(recipe.title).contains(_query) ||
+      recipe.ingredients.any(
+        (ingredient) => _normalize(ingredient.name).contains(_query),
+      );
+
   void _onSearchChanged(String text) {
     setState(() {
       _query = _normalize(text);
@@ -50,6 +59,16 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _selectCategory(RecipeCategory? category) {
+    setState(() {
+      _filters = RecipeFilters(
+        category: category,
+        difficulty: _filters.difficulty,
+        maxMinutes: _filters.maxMinutes,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -59,8 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final featuredRecipe = hasActiveSearch ? null : recipes.firstOrNull;
     final visibleRecipes = hasActiveSearch
         ? recipes.where((recipe) {
-            return _normalize(recipe.title).contains(_query) &&
-                _filters.matches(recipe);
+            return _matchesQuery(recipe) && _filters.matches(recipe);
           }).toList()
         : recipes;
 
@@ -109,6 +127,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+                        IconButton(
+                          tooltip: 'Настройки',
+                          color: colors.onSurfaceVariant,
+                          icon: const Icon(Icons.settings_outlined),
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => const SettingsScreen(),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -117,8 +145,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Text(
                         'Что приготовим сегодня?',
                         style: theme.textTheme.headlineLarge?.copyWith(
-                          fontFamily: 'serif',
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
                           height: 1.12,
                         ),
                       ),
@@ -128,39 +156,34 @@ class _HomeScreenState extends State<HomeScreen> {
                       spacing: 8,
                       children: [
                         Expanded(
-                          child: TextField(
-                            key: const ValueKey('recipe-search'),
-                            controller: _searchController,
-                            onChanged: _onSearchChanged,
-                            textInputAction: TextInputAction.search,
-                            decoration: InputDecoration(
-                              hintText: 'Поиск по рецептам',
-                              prefixIcon: const Icon(Icons.search_rounded),
-                              suffixIcon: _searchController.text.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      tooltip: 'Очистить поиск',
-                                      icon: const Icon(Icons.close_rounded),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        _onSearchChanged('');
-                                      },
-                                    ),
-                              filled: true,
-                              fillColor: colors.surface,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: colors.outlineVariant,
-                                ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: AppPalette.softShadow,
+                            ),
+                            child: TextField(
+                              key: const ValueKey('recipe-search'),
+                              controller: _searchController,
+                              onChanged: _onSearchChanged,
+                              textInputAction: TextInputAction.search,
+                              decoration: InputDecoration(
+                                hintText: 'Блюдо или ингредиент',
+                                prefixIcon: const Icon(Icons.search_rounded),
+                                suffixIcon: _searchController.text.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        tooltip: 'Очистить поиск',
+                                        icon: const Icon(Icons.close_rounded),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          _onSearchChanged('');
+                                        },
+                                      ),
                               ),
                             ),
                           ),
                         ),
-                        IconButton.filledTonal(
+                        IconButton.filled(
                           onPressed: _openFilters,
                           tooltip: 'Фильтры',
                           icon: const Icon(Icons.tune_rounded),
@@ -173,8 +196,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 8,
                         children: [
-                          if (_filters.category case final category?)
-                            Chip(label: Text(category.label)),
                           if (_filters.difficulty case final difficulty?)
                             Chip(label: Text(difficulty.label)),
                           if (_filters.maxMinutes case final limit?)
@@ -194,23 +215,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Row(
                         spacing: 8,
                         children: [
+                          ChoiceChip(
+                            label: const Text('Все'),
+                            selected: _filters.category == null,
+                            onSelected: (_) => _selectCategory(null),
+                          ),
                           for (final category in RecipeCategory.values)
-                            ActionChip(
+                            ChoiceChip(
                               avatar: Icon(
                                 category.icon,
-                                color: colors.primary,
+                                color: _filters.category == category
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
                               ),
                               label: Text(category.label),
-                              side: BorderSide.none,
-                              backgroundColor: colors.primaryContainer,
-                              onPressed: () => Navigator.of(context).push<void>(
-                                MaterialPageRoute(
-                                  builder: (context) => CategoryRecipesScreen(
-                                    category: category,
-                                    recipes: recipes,
-                                  ),
-                                ),
-                              ),
+                              selected: _filters.category == category,
+                              onSelected: (selected) =>
+                                  _selectCategory(selected ? category : null),
                             ),
                         ],
                       ),
@@ -302,7 +323,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Color(0xDB15130E)],
+                  colors: [Colors.transparent, Color(0xD91A1D1F)],
                   stops: [0.18, 0.78],
                 ),
               ),
@@ -326,8 +347,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
                           Text(
                             recipe.title,
                             style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily: 'serif',
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/surface_card.dart';
 import '../../favorites/widgets/favorite_button.dart';
 import '../../shopping/providers/shopping_provider.dart';
 import '../models/recipe.dart';
@@ -173,16 +175,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                       ),
                     ),
                   const SizedBox(height: 12),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    color: colors.surface,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: colors.outlineVariant.withValues(alpha: 0.6),
-                      ),
-                    ),
+                  SurfaceCard(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -286,7 +279,8 @@ class _RecipeFact extends StatelessWidget {
     final colors = theme.colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+        color: colors.surface,
+        boxShadow: AppPalette.softShadow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(

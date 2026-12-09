@@ -29,6 +29,10 @@ class ShoppingProvider extends ChangeNotifier {
 
   Future<void> deleteItem(int id) => _run(() => _repository.deleteItem(id));
 
+  Future<void> clearPurchased() => _run(_repository.clearPurchased);
+
+  bool get hasPurchased => _items.any((item) => item.isPurchased);
+
   Future<void> _run(
     Future<List<ShoppingItem>> Function() operation, {
     bool loading = false,

@@ -14,26 +14,56 @@ class ShoppingRepository {
       _readItems(await _database.database);
 
   Future<List<ShoppingItem>> addItem(String name) =>
-      _mutate((transaction) async {
-        await transaction.insert(_table, {
-          'name': name.trim(),
-          'quantity': 0,
-          'unit': '',
-        });
-      });
+      addIngredients([Ingredient(name: name, quantity: 0, unit: '')]);
 
+  /// Adds ingredients, merging each one into an unpurchased row with the
+  /// same name and unit instead of creating a duplicate.
   Future<List<ShoppingItem>> addIngredients(List<Ingredient> ingredients) =>
       _mutate((transaction) async {
-        final batch = transaction.batch();
+        final open = {
+          for (final item in await _readItems(transaction))
+            if (!item.isPurchased) _key(item.name, item.unit): item,
+        };
         for (final ingredient in ingredients) {
-          batch.insert(_table, {
-            'name': ingredient.name,
-            'quantity': ingredient.quantity,
-            'unit': ingredient.unit,
-          });
+          final name = ingredient.name.trim();
+          final key = _key(name, ingredient.unit);
+          final existing = open[key];
+          if (existing == null) {
+            final id = await transaction.insert(_table, {
+              'name': name,
+              'quantity': ingredient.quantity,
+              'unit': ingredient.unit,
+            });
+            open[key] = ShoppingItem(
+              id: id,
+              name: name,
+              quantity: ingredient.quantity,
+              unit: ingredient.unit,
+            );
+          } else {
+            final quantity = existing.quantity + ingredient.quantity;
+            await transaction.update(
+              _table,
+              {'quantity': quantity},
+              where: 'id = ?',
+              whereArgs: [existing.id],
+            );
+            open[key] = ShoppingItem(
+              id: existing.id,
+              name: existing.name,
+              quantity: quantity,
+              unit: existing.unit,
+            );
+          }
         }
-        await batch.commit(noResult: true);
       });
+
+  Future<List<ShoppingItem>> clearPurchased() => _mutate((transaction) async {
+    await transaction.delete(_table, where: 'is_purchased = 1');
+  });
+
+  static String _key(String name, String unit) =>
+      '${name.trim().toLowerCase().replaceAll('ё', 'е')}|${unit.trim().toLowerCase()}';
 
   Future<List<ShoppingItem>> setPurchased(int id, bool isPurchased) =>
       _mutate((transaction) async {

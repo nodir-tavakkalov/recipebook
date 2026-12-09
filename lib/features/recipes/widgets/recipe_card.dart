@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/surface_card.dart';
 import '../../favorites/widgets/favorite_button.dart';
 import '../models/recipe.dart';
 import 'recipe_image.dart';
@@ -14,16 +15,8 @@ class RecipeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      color: colors.surface,
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
+    return SurfaceCard(
       semanticContainer: false,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
-      ),
       child: Row(
         children: [
           Expanded(
@@ -46,7 +39,9 @@ class RecipeCard extends StatelessWidget {
                             recipe.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(

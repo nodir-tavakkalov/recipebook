@@ -29,7 +29,7 @@ class RecipeDatabase {
   Future<Database> _open() => _factory.openDatabase(
     _path,
     options: OpenDatabaseOptions(
-      version: 2,
+      version: 3,
       onConfigure: (database) => database.execute('PRAGMA foreign_keys = ON'),
       onCreate: _create,
       onUpgrade: _upgrade,
@@ -49,8 +49,19 @@ class RecipeDatabase {
   }
 
   Future<void> _upgrade(Database database, int oldVersion, int _) async {
-    if (oldVersion >= 2) return;
+    if (oldVersion < 2) await _refreshSeedImages(database);
+    if (oldVersion < 3) await _createSettings(database);
+  }
 
+  Future<void> _createSettings(DatabaseExecutor database) =>
+      database.execute('''
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    )
+  ''');
+
+  Future<void> _refreshSeedImages(Database database) async {
     final batch = database.batch();
     for (final recipe in await _loadSeedRecipes()) {
       if (recipe.imagePath.isEmpty) continue;
@@ -111,6 +122,7 @@ class RecipeDatabase {
         is_purchased INTEGER NOT NULL DEFAULT 0 CHECK (is_purchased IN (0, 1))
       )
     ''');
+    await _createSettings(database);
 
     for (final recipe in await _loadSeedRecipes()) {
       await insertRecipe(database, recipe, isCustom: false);

@@ -91,6 +91,52 @@ void main() {
     expect(find.byType(Checkbox), findsNWidgets(2));
   });
 
+  testWidgets('purchased rows can be cleared after confirmation', (
+    tester,
+  ) async {
+    await openRecipeBook(tester, shoppingRepository: _ShoppingTestRepository());
+    await tapDestination(tester, 'Покупки');
+    final field = find.byType(TextField);
+    for (final name in ['Хлеб', 'Сыр']) {
+      await tester.enterText(field, name);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Очистить купленное'), findsNothing);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Очистить купленное'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Очистить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Хлеб'), findsNothing);
+    expect(find.text('Сыр'), findsOneWidget);
+    expect(find.text('Очистить купленное'), findsNothing);
+  });
+
+  testWidgets('settings switch to the dark theme and save a star rating', (
+    tester,
+  ) async {
+    await openRecipeBook(tester);
+    await tester.tap(find.byTooltip('Настройки'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Оцените приложение'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Тёмная тема'))).brightness,
+      Brightness.dark,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('rating-star-4')));
+    await tester.pumpAndSettle();
+    expect(find.text('Хорошо'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
+  });
+
   testWidgets('recipe ingredients can be added, checked and removed', (
     tester,
   ) async {
@@ -250,8 +296,9 @@ void main() {
 
     final theme = Theme.of(tester.element(title));
     expect(theme.useMaterial3, isTrue);
-    expect(theme.colorScheme.primary, const Color(0xFF2E7D32));
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFFAFAF7));
+    expect(theme.colorScheme.primary, const Color(0xFF1B4332));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFFF7F8FA));
+    expect(theme.colorScheme.surface, const Color(0xFFFFFFFF));
 
     final featured = find.text('Паста карбонара').first;
     await tester.ensureVisible(featured);
@@ -384,6 +431,11 @@ void main() {
     expect(find.text('Рецепты не найдены'), findsOneWidget);
     expect(find.text('Греческий салат'), findsNothing);
 
+    await tester.enterText(search, 'спагетти');
+    await tester.pumpAndSettle();
+    expect(find.text('Паста карбонара'), findsOneWidget);
+    expect(find.text('Греческий салат'), findsNothing);
+
     await tester.tap(find.byTooltip('Очистить поиск'));
     await tester.pumpAndSettle();
     expect(find.text('Популярные рецепты'), findsOneWidget);
@@ -502,6 +554,12 @@ class _ShoppingTestRepository extends Fake implements ShoppingRepository {
         else
           item,
     ];
+    return _items;
+  }
+
+  @override
+  Future<List<ShoppingItem>> clearPurchased() async {
+    _items = _items.where((item) => !item.isPurchased).toList();
     return _items;
   }
 

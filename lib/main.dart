@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'core/database/recipe_database.dart';
 import 'features/recipes/data/built_in_recipes.dart';
 import 'features/recipes/data/recipe_repository.dart';
+import 'features/settings/data/settings_repository.dart';
 import 'features/shopping/data/shopping_repository.dart';
 
 void main() {
@@ -24,6 +25,7 @@ void main() {
       saveFavorite: repository.setFavorite,
       recipeRepository: repository,
       shoppingRepository: ShoppingRepository(database),
+      settingsRepository: SettingsRepository(database),
     ),
   );
 }

@@ -80,8 +80,7 @@ class _RecipeBookShellState extends State<RecipeBookShell> {
               );
             }
 
-            if (snapshot.hasError) {
-              return Center(
+            if (snapshot.hasError) {              return Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -116,9 +115,14 @@ class _RecipeBookShellState extends State<RecipeBookShell> {
         ),
       ),
       bottomNavigationBar: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colors.outlineVariant)),
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x0F000000),
+              blurRadius: 12,
+              offset: Offset(0, -2),
+            ),
+          ],
         ),
         child: NavigationBar(
           selectedIndex: _selectedDestination,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/surface_card.dart';
+
 import '../../recipes/models/recipe.dart';
 import '../models/recipe_category.dart';
 import 'category_recipes_screen.dart';
@@ -74,14 +76,7 @@ class _CategoryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      color: colors.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.outlineVariant),
-      ),
+    return SurfaceCard(
       child: InkWell(
         onTap: onTap,
         child: Padding(

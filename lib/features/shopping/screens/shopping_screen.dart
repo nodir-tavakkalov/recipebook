@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/surface_card.dart';
 import '../models/shopping_item.dart';
 import '../providers/shopping_provider.dart';
 
@@ -55,14 +56,28 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'Покупки',
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          'Покупки',
+                          style: theme.textTheme.headlineLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (shopping != null && shopping.hasPurchased)
+                      TextButton.icon(
+                        onPressed: shopping.busy
+                            ? null
+                            : () => _clearPurchased(shopping),
+                        icon: const Icon(Icons.done_all_rounded),
+                        label: const Text('Очистить купленное'),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -122,18 +137,17 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                   itemBuilder: (context, index) {
                     final item = shopping.items[index];
                     final amount = _amount(item);
-                    return Card.outlined(
+                    return SurfaceCard(
                       key: ValueKey(item.id),
-                      margin: EdgeInsets.zero,
                       color: item.isPurchased
-                        ? Colors.grey.shade200
+                          ? theme.colorScheme.surfaceContainerHighest
                           : theme.colorScheme.surface,
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8,
                         ),
                         textColor: item.isPurchased
-                          ? Colors.grey.shade700
+                            ? theme.colorScheme.onSurfaceVariant
                             : null,
                         leading: Tooltip(
                           message: 'Куплено',
@@ -194,6 +208,29 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
       await shopping.addItem(name);
       if (mounted && _itemController.text == text) _itemController.clear();
     });
+  }
+
+  Future<void> _clearPurchased(ShoppingProvider shopping) async {
+    final count = shopping.items.where((item) => item.isPurchased).length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Очистить купленное?'),
+        content: Text('Из списка будут удалены отмеченные позиции: $count.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Очистить'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    await _change(shopping.clearPurchased);
   }
 
   Future<void> _change(Future<void> Function() operation) async {

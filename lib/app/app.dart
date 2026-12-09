@@ -6,6 +6,8 @@ import '../features/favorites/providers/favorites_provider.dart';
 import '../features/recipes/data/recipe_repository.dart';
 import '../features/recipes/models/recipe.dart';
 import '../features/recipes/providers/recipe_editor.dart';
+import '../features/settings/data/settings_repository.dart';
+import '../features/settings/providers/settings_provider.dart';
 import '../features/shopping/data/shopping_repository.dart';
 import '../features/shopping/providers/shopping_provider.dart';
 import 'navigation/recipe_book_shell.dart';
@@ -17,6 +19,7 @@ class RecipeBookApp extends StatelessWidget {
     this.saveFavorite,
     this.recipeRepository,
     this.shoppingRepository,
+    this.settingsRepository,
     super.key,
   });
 
@@ -24,6 +27,7 @@ class RecipeBookApp extends StatelessWidget {
   final Future<void> Function(int id, bool isFavorite)? saveFavorite;
   final RecipeRepository? recipeRepository;
   final ShoppingRepository? shoppingRepository;
+  final SettingsRepository? settingsRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,9 @@ class RecipeBookApp extends StatelessWidget {
     final shopping = shoppingRepository;
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(
+          create: (_) => SettingsProvider(settingsRepository)..load(),
+        ),
         ChangeNotifierProvider(
           create: (_) => FavoritesProvider(saveFavorite: saveFavorite),
         ),
@@ -42,13 +49,17 @@ class RecipeBookApp extends StatelessWidget {
               shopping == null ? null : (ShoppingProvider(shopping)..load()),
         ),
       ],
-      child: MaterialApp(
-        title: 'RecipeBook',
-        theme: AppTheme.light,
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('ru')],
-        home: RecipeBookShell(loadRecipes: loadRecipes),
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) => MaterialApp(
+          title: 'RecipeBook',
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: settings.themeMode,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('ru')],
+          home: RecipeBookShell(loadRecipes: loadRecipes),
+        ),
       ),
     );
   }

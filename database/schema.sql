@@ -38,3 +38,8 @@ CREATE TABLE shopping_items (
 );
 
 CREATE INDEX ingredients_by_recipe ON ingredients(recipe_id);
+
+CREATE TABLE app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
