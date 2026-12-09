@@ -80,7 +80,8 @@ class _RecipeBookShellState extends State<RecipeBookShell> {
               );
             }
 
-            if (snapshot.hasError) {              return Center(
+            if (snapshot.hasError) {
+              return Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(

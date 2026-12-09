@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/widgets/surface_card.dart';
+import '../../recipes/models/ingredient.dart';
 import '../models/shopping_item.dart';
 import '../providers/shopping_provider.dart';
 
@@ -195,8 +196,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
 
   String? _amount(ShoppingItem item) {
     if (item.quantity == 0) return item.unit.isEmpty ? null : item.unit;
-    final number = item.quantity.toString().replaceFirst(RegExp(r'\.0$'), '');
-    return '${number.replaceAll('.', ',')} ${item.unit}'.trimRight();
+    return '${formatQuantity(item.quantity)} ${item.unit}'.trimRight();
   }
 
   Future<void> _addItem(ShoppingProvider shopping) async {

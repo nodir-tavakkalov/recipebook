@@ -13,8 +13,9 @@ class Ingredient {
   final double quantity;
   final String unit;
 
-  String get amount {
-    final number = quantity.toString().replaceFirst(RegExp(r'\.0$'), '');
-    return '${number.replaceAll('.', ',')} $unit'.trimRight();
-  }
+  String get amount => '${formatQuantity(quantity)} $unit'.trimRight();
 }
+
+/// 1.0 -> "1", 1.5 -> "1,5".
+String formatQuantity(double quantity) =>
+    quantity.toString().replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', ',');

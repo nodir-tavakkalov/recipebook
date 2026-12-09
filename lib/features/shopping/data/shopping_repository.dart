@@ -22,7 +22,11 @@ class ShoppingRepository {
       _mutate((transaction) async {
         final open = {
           for (final item in await _readItems(transaction))
-            if (!item.isPurchased) _key(item.name, item.unit): item,
+            if (!item.isPurchased)
+              _key(item.name, item.unit): (
+                id: item.id,
+                quantity: item.quantity,
+              ),
         };
         for (final ingredient in ingredients) {
           final name = ingredient.name.trim();
@@ -34,12 +38,7 @@ class ShoppingRepository {
               'quantity': ingredient.quantity,
               'unit': ingredient.unit,
             });
-            open[key] = ShoppingItem(
-              id: id,
-              name: name,
-              quantity: ingredient.quantity,
-              unit: ingredient.unit,
-            );
+            open[key] = (id: id, quantity: ingredient.quantity);
           } else {
             final quantity = existing.quantity + ingredient.quantity;
             await transaction.update(
@@ -48,12 +47,7 @@ class ShoppingRepository {
               where: 'id = ?',
               whereArgs: [existing.id],
             );
-            open[key] = ShoppingItem(
-              id: existing.id,
-              name: existing.name,
-              quantity: quantity,
-              unit: existing.unit,
-            );
+            open[key] = (id: existing.id, quantity: quantity);
           }
         }
       });
