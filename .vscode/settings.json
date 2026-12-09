@@ -1,0 +1,8 @@
+{
+    "cSpell.words": [
+        "recipebook"
+    ],
+    "workbench.editorAssociations": {
+        "**/database/*.db": "sqlite-intelliview-vscode.databaseEditor"
+    }
+}

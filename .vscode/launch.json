@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RecipeBook в Edge",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "edge",
+      "toolArgs": ["--web-hostname", "localhost", "--web-port", "7357", "--no-web-resources-cdn"]
+    },
+    {
+      "name": "RecipeBook на выбранном устройстве",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart"
+    }
+  ]
+}

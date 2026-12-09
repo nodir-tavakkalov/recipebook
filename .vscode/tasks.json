@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Обновить снимок RecipeBook",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/database/tools/export-edge-snapshot.ps1",
+        "-Replace"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
